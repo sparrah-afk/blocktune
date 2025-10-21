@@ -1,0 +1,786 @@
+                <!DOCTYPE html>
+                <html lang="es">
+
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Block Tune - Sobre el Proyecto</title>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+
+                        body {
+                            font-family: 'Arial', sans-serif;
+                            background: linear-gradient(135deg, #000 0%, #520606 50%, #000 100%);
+                            color: #FFEDD5;
+                            overflow-x: hidden;
+                            min-height: 100vh;
+                        }
+
+                        .background-animation {
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            z-index: -1;
+                            opacity: 0.1;
+                        }
+
+                        .wave {
+                            position: absolute;
+                            width: 200%;
+                            height: 100%;
+                            background: linear-gradient(45deg, transparent, #FFEDD5, transparent);
+                            animation: wave 10s infinite linear;
+                        }
+
+                        .wave:nth-child(2) {
+                            animation-delay: -3s;
+                            opacity: 0.5;
+                        }
+
+                        .wave:nth-child(3) {
+                            animation-delay: -6s;
+                            opacity: 0.3;
+                        }
+
+                        @keyframes wave {
+                            0% {
+                                transform: translateX(-100%) rotate(0deg);
+                            }
+                            100% {
+                                transform: translateX(100%) rotate(360deg);
+                            }
+                        }
+
+                        header {
+                            padding: 20px 50px;
+                            background: rgba(0, 0, 0, 0.8);
+                            backdrop-filter: blur(10px);
+                            border-bottom: 2px solid #520606;
+                            position: sticky;
+                            top: 0;
+                            z-index: 1000;
+                        }
+
+                        nav {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                        }
+
+                        .logo {
+                            font-size: 2.5rem;
+                            font-weight: bold;
+                            color: #FFEDD5;
+                            text-shadow: 0 0 20px #520606;
+                            animation: pulse 2s infinite;
+                        }
+
+                        @keyframes pulse {
+                            0%, 100% {
+                                text-shadow: 0 0 20px #520606;
+                            }
+                            50% {
+                                text-shadow: 0 0 30px #520606, 0 0 40px #FFEDD5;
+                            }
+                        }
+
+                        .nav-links {
+                            display: flex;
+                            gap: 30px;
+                            list-style: none;
+                        }
+
+                        .nav-links a {
+                            color: #FFEDD5;
+                            text-decoration: none;
+                            font-size: 1.1rem;
+                            transition: all 0.3s ease;
+                            position: relative;
+                        }
+
+                        .nav-links a:hover {
+                            color: #520606;
+                            transform: translateY(-2px);
+                        }
+
+                        .hero {
+                            text-align: center;
+                            padding: 80px 20px 60px;
+                            position: relative;
+                        }
+
+                        .hero h1 {
+                            font-size: 3.5rem;
+                            margin-bottom: 20px;
+                            background: linear-gradient(45deg, #FFEDD5, #520606, #FFEDD5);
+                            background-size: 200% 200%;
+                            -webkit-background-clip: text;
+                            -webkit-text-fill-color: transparent;
+                            animation: gradient 3s ease infinite;
+                        }
+
+                        @keyframes gradient {
+                            0%, 100% {
+                                background-position: 0% 50%;
+                            }
+                            50% {
+                                background-position: 100% 50%;
+                            }
+                        }
+
+                        .hero p {
+                            font-size: 1.3rem;
+                            opacity: 0.9;
+                            max-width: 700px;
+                            margin: 0 auto;
+                        }
+
+                        .content-section {
+                            max-width: 1200px;
+                            margin: 0 auto;
+                            padding: 50px 20px;
+                        }
+
+                        .info-card {
+                            background: rgba(0, 0, 0, 0.8);
+                            border-radius: 20px;
+                            padding: 40px;
+                            margin-bottom: 30px;
+                            border: 1px solid #520606;
+                            box-shadow: 0 20px 60px rgba(82, 6, 6, 0.3);
+                        }
+
+                        .info-card h2 {
+                            font-size: 2rem;
+                            color: #FFEDD5;
+                            margin-bottom: 20px;
+                            display: flex;
+                            align-items: center;
+                            gap: 15px;
+                        }
+
+                        .info-card h2 .icon {
+                            font-size: 2.5rem;
+                        }
+
+                        .info-card p {
+                            font-size: 1.1rem;
+                            line-height: 1.8;
+                            color: rgba(255, 237, 213, 0.9);
+                            margin-bottom: 15px;
+                        }
+
+                        .features-grid {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                            gap: 25px;
+                            margin: 30px 0;
+                        }
+
+                        .feature-box {
+                            background: rgba(82, 6, 6, 0.2);
+                            padding: 25px;
+                            border-radius: 15px;
+                            border: 1px solid rgba(255, 237, 213, 0.2);
+                            transition: all 0.3s ease;
+                        }
+
+                        .feature-box:hover {
+                            transform: translateY(-5px);
+                            border-color: #520606;
+                            box-shadow: 0 10px 30px rgba(82, 6, 6, 0.4);
+                        }
+
+                        .feature-box h3 {
+                            color: #FFEDD5;
+                            font-size: 1.4rem;
+                            margin-bottom: 10px;
+                        }
+
+                        .feature-box .feature-icon {
+                            font-size: 2.5rem;
+                            margin-bottom: 15px;
+                            display: block;
+                        }
+
+                        .keyboard-demo {
+                            background: rgba(0, 0, 0, 0.6);
+                            padding: 30px;
+                            border-radius: 15px;
+                            margin: 30px 0;
+                            border: 2px solid #520606;
+                        }
+
+                        .keyboard-visual {
+                            display: grid;
+                            grid-template-columns: repeat(3, 1fr);
+                            gap: 20px;
+                            margin: 20px 0;
+                        }
+
+                        .octave-section {
+                            text-align: center;
+                            background: rgba(82, 6, 6, 0.1);
+                            padding: 20px;
+                            border-radius: 10px;
+                            border: 1px solid rgba(255, 237, 213, 0.2);
+                        }
+
+                        .octave-section h4 {
+                            color: #520606;
+                            margin-bottom: 15px;
+                            font-size: 1.2rem;
+                        }
+
+                        .keys-row {
+                            display: flex;
+                            gap: 5px;
+                            justify-content: center;
+                            margin: 10px 0;
+                            flex-wrap: wrap;
+                        }
+
+                        .key {
+                            background: linear-gradient(to bottom, #FFEDD5, rgba(255, 237, 213, 0.8));
+                            padding: 12px 16px;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            color: #000;
+                            min-width: 45px;
+                            text-align: center;
+                            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+                            transition: all 0.2s ease;
+                            font-size: 0.85rem;
+                            cursor: pointer;
+                        }
+
+                        .key.black-key {
+                            background: linear-gradient(to bottom, #000, #520606);
+                            color: #FFEDD5;
+                            padding: 10px 14px;
+                        }
+
+                        .key:hover {
+                            transform: translateY(-3px);
+                            background: linear-gradient(to bottom, #520606, rgba(82, 6, 6, 0.8));
+                            color: #FFEDD5;
+                        }
+
+                        .key.active {
+                            transform: translateY(2px);
+                            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+                        }
+
+                        .tech-stack {
+                            display: flex;
+                            gap: 15px;
+                            flex-wrap: wrap;
+                            margin: 20px 0;
+                        }
+
+                        .tech-badge {
+                            background: linear-gradient(45deg, #520606, #000);
+                            padding: 10px 20px;
+                            border-radius: 25px;
+                            font-size: 0.95rem;
+                            border: 1px solid #FFEDD5;
+                            transition: all 0.3s ease;
+                        }
+
+                        .tech-badge:hover {
+                            transform: scale(1.05);
+                            box-shadow: 0 5px 15px rgba(82, 6, 6, 0.5);
+                        }
+
+                        .spec-list {
+                            background: rgba(0, 0, 0, 0.4);
+                            padding: 20px 25px;
+                            border-radius: 12px;
+                            border-left: 4px solid #520606;
+                            margin: 20px 0;
+                        }
+
+                        .spec-list ul {
+                            list-style: none;
+                            padding: 0;
+                        }
+
+                        .spec-list li {
+                            padding: 10px 0;
+                            border-bottom: 1px solid rgba(255, 237, 213, 0.1);
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                        }
+
+                        .spec-list li:last-child {
+                            border-bottom: none;
+                        }
+
+                        .spec-list li::before {
+                            content: '▸';
+                            color: #520606;
+                            font-size: 1.2rem;
+                        }
+
+                        .cta-section {
+                            text-align: center;
+                            padding: 60px 20px;
+                            background: rgba(0, 0, 0, 0.6);
+                            border-radius: 20px;
+                            margin: 50px auto;
+                            max-width: 800px;
+                        }
+
+                        .cta-button {
+                            display: inline-block;
+                            padding: 15px 40px;
+                            background: linear-gradient(45deg, #520606, #000);
+                            color: #FFEDD5;
+                            text-decoration: none;
+                            border-radius: 50px;
+                            font-size: 1.2rem;
+                            font-weight: bold;
+                            transition: all 0.3s ease;
+                            box-shadow: 0 10px 30px rgba(82, 6, 6, 0.3);
+                            margin: 10px;
+                            border: none;
+                            cursor: pointer;
+                        }
+
+                        .cta-button:hover {
+                            transform: translateY(-5px);
+                            box-shadow: 0 15px 40px rgba(82, 6, 6, 0.5);
+                        }
+
+                        .code-example {
+                            background: rgba(0, 0, 0, 0.8);
+                            padding: 20px;
+                            border-radius: 10px;
+                            border: 1px solid #520606;
+                            margin: 20px 0;
+                            font-family: 'Courier New', monospace;
+                            overflow-x: auto;
+                        }
+
+                        .code-example code {
+                            color: #FFEDD5;
+                            font-size: 0.9rem;
+                            line-height: 1.6;
+                        }
+
+                        /* Tutorial Panel Styles */
+                        .tutorial-modal {
+                            display: none;
+                            position: fixed;
+                            bottom: 20px;
+                            right: 20px;
+                            background: rgba(0, 0, 0, 0.95);
+                            border: 2px solid #520606;
+                            border-radius: 15px;
+                            padding: 20px;
+                            max-width: 350px;
+                            z-index: 2000;
+                            box-shadow: 0 20px 60px rgba(82, 6, 6, 0.5);
+                            animation: slideIn 0.3s ease;
+                        }
+
+                        @keyframes slideIn {
+                            from {
+                                transform: translateX(400px);
+                                opacity: 0;
+                            }
+                            to {
+                                transform: translateX(0);
+                                opacity: 1;
+                            }
+                        }
+
+                        .tutorial-modal.show {
+                            display: block;
+                        }
+
+                        .tutorial-header {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 15px;
+                            border-bottom: 2px solid #520606;
+                            padding-bottom: 10px;
+                        }
+
+                        .tutorial-header h3 {
+                            font-size: 1.3rem;
+                            color: #FFEDD5;
+                        }
+
+                        .close-btn {
+                            background: none;
+                            border: none;
+                            color: #FFEDD5;
+                            font-size: 1.5rem;
+                            cursor: pointer;
+                            transition: color 0.3s ease;
+                        }
+
+                        .close-btn:hover {
+                            color: #520606;
+                        }
+
+                        .tutorial-content {
+                            color: rgba(255, 237, 213, 0.9);
+                            font-size: 0.95rem;
+                            line-height: 1.6;
+                        }
+
+                        .tutorial-content p {
+                            margin-bottom: 10px;
+                        }
+
+                        .tutorial-content strong {
+                            color: #FFEDD5;
+                        }
+
+                        .tutorial-content ul {
+                            list-style: none;
+                            padding-left: 10px;
+                            margin: 10px 0;
+                        }
+
+                        .tutorial-content li {
+                            padding: 5px 0;
+                            color: rgba(255, 237, 213, 0.85);
+                        }
+
+                        .tutorial-content li::before {
+                            content: '▸ ';
+                            color: #520606;
+                            font-weight: bold;
+                        }
+
+                        .controls-section {
+                            display: flex;
+                            gap: 15px;
+                            margin-bottom: 20px;
+                            align-items: center;
+                        }
+
+                        .volume-control {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                        }
+
+                        input[type="range"] {
+                            width: 150px;
+                        }
+
+                        button.control-btn {
+                            padding: 10px 20px;
+                            background: linear-gradient(45deg, #520606, #000);
+                            color: #FFEDD5;
+                            border: 1px solid #FFEDD5;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-size: 1rem;
+                            transition: all 0.3s ease;
+                        }
+
+                        button.control-btn:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 5px 15px rgba(82, 6, 6, 0.5);
+                        }
+
+                        .stats-info {
+                            background: rgba(82, 6, 6, 0.2);
+                            padding: 15px;
+                            border-radius: 10px;
+                            border-left: 4px solid #520606;
+                            margin-top: 15px;
+                        }
+
+                        .stat-item {
+                            padding: 5px 0;
+                            color: rgba(255, 237, 213, 0.9);
+                            font-size: 0.9rem;
+                        }
+
+                        @media (max-width: 768px) {
+                            .hero h1 {
+                                font-size: 2.5rem;
+                            }
+
+                            .info-card {
+                                padding: 25px;
+                            }
+
+                            .features-grid {
+                                grid-template-columns: 1fr;
+                            }
+
+                            .keyboard-visual {
+                                grid-template-columns: 1fr;
+                            }
+
+                            header {
+                                padding: 15px 20px;
+                            }
+
+                            .nav-links {
+                                gap: 15px;
+                                font-size: 0.9rem;
+                            }
+
+                            .tutorial-modal {
+                                max-width: 90%;
+                                bottom: 10px;
+                                right: 10px;
+                            }
+
+                            .controls-section {
+                                flex-direction: column;
+                            }
+
+                            input[type="range"] {
+                                width: 100%;
+                            }
+                        }
+
+                        .floating-notes {
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            pointer-events: none;
+                            z-index: -1;
+                        }
+
+                        .note {
+                            position: absolute;
+                            color: #520606;
+                            font-size: 1.5rem;
+                            opacity: 0.3;
+                            animation: float 15s infinite linear;
+                        }
+
+                        @keyframes float {
+                            0% {
+                                transform: translateY(100vh) rotate(0deg);
+                                opacity: 0;
+                            }
+                            10% {
+                                opacity: 0.3;
+                            }
+                            90% {
+                                opacity: 0.3;
+                            }
+                            100% {
+                                transform: translateY(-100px) rotate(360deg);
+                                opacity: 0;
+                            }
+                        }
+                    </style>
+                </head>
+
+                <body>
+                    <div class="background-animation">
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                    </div>
+
+                    <div class="floating-notes" id="floatingNotes"></div>
+
+                    <header>
+                        <nav>
+                            <div class="logo">Block Tune</div>
+                            <ul class="nav-links">
+                                <li><a href="index.html">Inicio</a></li>
+                                <li><a href="#proyecto">El Proyecto</a></li>
+                                <li><a href="#funcionamiento">Funcionamiento</a></li>
+                                <li><a href="#caracteristicas">Características</a></li>
+                            </ul>
+                        </nav>
+                    </header>
+
+                    <section class="hero">
+                        <h1>🎹 Tu Teclado, Tu Instrumento</h1>
+                        <p>Transforma tu PC en un piano virtual profesional con síntesis de audio en tiempo real</p>
+                    </section>
+
+                    <div class="content-section">
+                        <div class="info-card" id="proyecto">
+                            <h2><span class="icon">🎵</span>¿Qué es Block Tune Piano?</h2>
+                            <p>Block Tune Piano es un instrumento musical virtual que convierte el teclado de tu computadora en un piano completamente funcional de 3 octavas. Utilizando tecnología avanzada de síntesis de audio (Tone.js), ofrece una experiencia musical profesional directamente en tu navegador.</p>
+                            <p>El proyecto está diseñado para democratizar la creación musical, permitiendo que cualquier persona pueda tocar, experimentar y crear música sin necesidad de equipamiento físico. Ya seas un músico experimentado o alguien que está dando sus primeros pasos en la música, Block Tune Piano está aquí para ti.</p>
+
+                            <div class="spec-list">
+                                <ul>
+                                    <li><strong>Rango completo:</strong> 3 octavas (C3 a B5) - 36 notas totales</li>
+                                    <li><strong>Polifonía:</strong> Toca múltiples notas simultáneamente</li>
+                                    <li><strong>Síntesis profesional:</strong> Motor de audio Tone.js</li>
+                                    <li><strong>Respuesta instantánea:</strong> Latencia mínima en la reproducción</li>
+                                    <li><strong>Visual feedback:</strong> Indicadores visuales y animaciones en tiempo real</li>
+                                    <li><strong>Tutoriales integrados:</strong> Aprende teoría musical mientras tocas</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="info-card" id="funcionamiento">
+                            <h2><span class="icon">⚙️</span>¿Cómo Funciona?</h2>
+                            <p>El sistema mapea estratégicamente las teclas de tu PC para cubrir 3 octavas completas del piano, incluyendo todas las teclas blancas (naturales) y negras (sostenidos/bemoles).</p>
+
+                            <div class="keyboard-demo">
+                                <h3 style="text-align: center; margin-bottom: 25px; color: #FFEDD5;">Mapeo Completo de Teclas - ¡Pruébalas Ahora!</h3>
+
+                                <div class="controls-section">
+                                    <div class="volume-control">
+                                        <label>Volumen:</label>
+                                        <input type="range" id="volumeSlider" min="0" max="100" value="50">
+                                        <span id="volumeValue">50%</span>
+                                    </div>
+                                    <button class="control-btn" id="stopButton">Detener Todo</button>
+                                </div>
+
+                                <div class="keyboard-visual">
+                                    <!-- Octava 3 (Grave) -->
+                                    <div class="octave-section">
+                                        <h4>🎹 Octava 3 (Grave)</h4>
+                                        <p style="font-size: 0.85rem; margin-bottom: 10px; opacity: 0.8;">C3 - B3</p>
+                                        <div class="keys-row">
+                                            <div class="key" data-note="C3">Z<br><small>Do</small></div>
+                                            <div class="key" data-note="D3">X<br><small>Re</small></div>
+                                            <div class="key" data-note="E3">C<br><small>Mi</small></div>
+                                            <div class="key" data-note="F3">V<br><small>Fa</small></div>
+                                            <div class="key" data-note="G3">B<br><small>Sol</small></div>
+                                            <div class="key" data-note="A3">N<br><small>La</small></div>
+                                            <div class="key" data-note="B3">M<br><small>Si</small></div>
+                                        </div>
+                                        <div class="keys-row">
+                                            <div class="key black-key" data-note="C#3">Q<br><small>C#</small></div>
+                                            <div class="key black-key" data-note="D#3">W<br><small>D#</small></div>
+                                            <div class="key black-key" data-note="F#3">R<br><small>F#</small></div>
+                                            <div class="key black-key" data-note="G#3">T<br><small>G#</small></div>
+                                            <div class="key black-key" data-note="A#3">Y<br><small>A#</small></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Octava 4 (Media) -->
+                                    <div class="octave-section">
+                                        <h4>🎹 Octava 4 (Media)</h4>
+                                        <p style="font-size: 0.85rem; margin-bottom: 10px; opacity: 0.8;">C4 - B4</p>
+                                        <div class="keys-row">
+                                            <div class="key" data-note="C4">A<br><small>Do</small></div>
+                                            <div class="key" data-note="D4">S<br><small>Re</small></div>
+                                            <div class="key" data-note="E4">D<br><small>Mi</small></div>
+                                            <div class="key" data-note="F4">F<br><small>Fa</small></div>
+                                            <div class="key" data-note="G4">G<br><small>Sol</small></div>
+                                            <div class="key" data-note="A4">H<br><small>La</small></div>
+                                            <div class="key" data-note="B4">J<br><small>Si</small></div>
+                                        </div>
+                                        <div class="keys-row">
+                                            <div class="key black-key" data-note="C#4">1<br><small>C#</small></div>
+                                            <div class="key black-key" data-note="D#4">2<br><small>D#</small></div>
+                                            <div class="key black-key" data-note="F#4">4<br><small>F#</small></div>
+                                            <div class="key black-key" data-note="G#4">5<br><small>G#</small></div>
+                                            <div class="key black-key" data-note="A#4">6<br><small>A#</small></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Octava 5 (Aguda) -->
+                                    <div class="octave-section">
+                                        <h4>🎹 Octava 5 (Aguda)</h4>
+                                        <p style="font-size: 0.85rem; margin-bottom: 10px; opacity: 0.8;">C5 - B5</p>
+                                        <div class="keys-row">
+                                            <div class="key" data-note="C5">K<br><small>Do</small></div>
+                                            <div class="key" data-note="D5">L<br><small>Re</small></div>
+                                            <div class="key" data-note="E5">Ñ<br><small>Mi</small></div>
+                                            <div class="key" data-note="F5">P<br><small>Fa</small></div>
+                                            <div class="key" data-note="G5">[<br><small>Sol</small></div>
+                                            <div class="key" data-note="A5">]<br><small>La</small></div>
+                                            <div class="key" data-note="B5">'<br><small>Si</small></div>
+                                        </div>
+                                        <div class="keys-row">
+                                            <div class="key black-key" data-note="C#5">8<br><small>C#</small></div>
+                                            <div class="key black-key" data-note="D#5">9<br><small>D#</small></div>
+                                            <div class="key black-key" data-note="F#5">-<br><small>F#</small></div>
+                                            <div class="key black-key" data-note="G#5">=<br><small>G#</small></div>
+                                            <div class="key black-key" data-note="A#5">⌫<br><small>A#</small></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h3 style="color: #FFEDD5; margin: 30px 0 15px;">🔧 Proceso Técnico</h3>
+
+                            <p><strong>1. Captura de Eventos:</strong> El sistema detecta cada pulsación de tecla mediante event listeners tanto para teclado físico como clics/toques en pantalla.</p>
+
+                            <p><strong>2. Síntesis de Audio con Tone.js:</strong> Utilizamos el motor PolySynth de Tone.js configurado con:</p>
+                            <div class="code-example">
+                                <code>
+                const synth = new Tone.PolySynth(Tone.Synth, {<br>
+                &nbsp;&nbsp;oscillator: {type: 'triangle'},<br>
+                &nbsp;&nbsp;envelope: {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;attack: 0.005,   // Inicio súbito<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;decay: 0.1,      // Caída rápida<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;sustain: 0.3,    // Nivel sostenido<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;release: 1       // Liberación suave<br>
+                &nbsp;&nbsp;}<br>
+                });
+                                </code>
+                            </div>
+
+                            <p><strong>3. Reproducción Polifónica:</strong> Múltiples notas pueden sonar simultáneamente gracias al sintetizador polifónico, permitiendo acordes complejos.</p>
+
+                            <p><strong>4. Control de Volumen Dinámico:</strong> Ajuste en tiempo real del volumen mediante slider conectado directamente al nodo de salida del sintetizador.</p>
+
+                            <p><strong>5. Feedback Visual y Educativo:</strong> Cada interacción genera animaciones visuales sincronizadas y muestra información sobre teoría musical.</p>
+                        </div>
+
+                        <div class="info-card" id="caracteristicas">
+                            <h2><span class="icon">✨</span>Características Principales</h2>
+
+                            <div class="features-grid">
+                                <div class="feature-box">
+                                    <span class="feature-icon">🎹</span>
+                                    <h3>3 Octavas Completas</h3>
+                                    <p>Desde C3 hasta B5, cubriendo un rango de 36 notas musicales incluyendo todas las teclas naturales y sostenidos.</p>
+                                </div>
+
+                                <div class="feature-box">
+                                    <span class="feature-icon">🎼</span>
+                                    <h3>Polifonía Real</h3>
+                                    <p>Toca acordes y múltiples notas simultáneamente sin limitaciones, gracias al sintetizador polifónico de Tone.js.</p>
+                                </div>
+
+                                <div class="feature-box">
+                                    <span class="feature-icon">🎚️</span>
+                                    <h3>Control de Volumen</h3>
+                                    <p>Ajusta la intensidad del sonido en tiempo real con un slider intuitivo que va de 0 a 100.</p>
+                                </div>
+
+                                <div class="feature-box">
+                                    <span class="feature-icon">👆</span>
+                                    <h3>Doble Entrada</h3>
+                                    <p>Toca usando el teclado de tu PC o haciendo clic/tap en las teclas virtuales en pantalla. Compatible con touch.</p>
+                                </div>
+
+                                <div class="feature-box">
+                                    <span class="feature-icon">📊</span>
+                                    <h3>Estadísticas en Vivo</h3>
+                                    <p>Visualiza la última nota tocada, el total de notas ejecutadas y el estado actual del instrumento.</p>
+                                </div>
+
+                                <div class="feature-box">
+                                    <span class="feature-icon">📚</span>
+                                    <h3>Tutoriales Integrados</h3>
+                                    <p>Aprende teoría musical mientras tocas. Cada nota muestra información educativa y consejos prácticos.</p>
+                                </div>

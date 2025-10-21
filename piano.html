@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Block Tune Piano - Teclado Virtual con Tutoriales</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #000 0%, #520606 50%, #000 100%);
+            color: #FFEDD5;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, #FFEDD5, transparent);
+            animation: wave 10s infinite linear;
+        }
+
+        .wave:nth-child(2) {
+            animation-delay: -3s;
+            opacity: 0.5;
+        }
+
+        .wave:nth-child(3) {
+            animation-delay: -6s;
+            opacity: 0.3;
+        }
+
+        @keyframes wave {
+            0% {
+                transform: translateX(-100%) rotate(0deg);
+            }
+
+            100% {
+                transform: translateX(100%) rotate(360deg);
+            }
+        }
+
+        header {
+            padding: 20px 50px;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #520606;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #FFEDD5;
+            text-shadow: 0 0 20px #520606;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                text-shadow: 0 0 20px #520606;
+            }
+
+            50% {
+                text-shadow: 0 0 30px #520606, 0 0 40px #FFEDD5;
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #FFEDD5;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #520606;
+            transform: translateY(-2px);
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #520606, #000);
+            color: #FFEDD5;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(82, 6, 6, 0.3);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(82, 6, 6, 0.5);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #FFEDD5, #520606);
+            color: #000;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .piano-main {
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .piano-title {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #FFEDD5, #520606, #FFEDD5);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+
+        @keyframes gradient {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .piano-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            color: #FFEDD5;
+        }
+
+        .control-panel {
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 20px;
+            margin: 0 auto 30px;
+            max-width: 1200px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(82, 6, 6, 0.3);
+            border: 1px solid #520606;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: center;
+        }
+
+        .control-group {
+            text-align: center;
+        }
+
+        .control-group h3 {
+            color: #FFEDD5;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #520606, #000);
+            color: #FFEDD5;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(82, 6, 6, 0.3);
+            margin: 0 5px;
+            min-width: 80px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(82, 6, 6, 0.5);
+        }
+
+        .control-btn.active {
+            background: linear-gradient(45deg, #FFEDD5, #520606);
+            color: #000;
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .volume-slider {
+            width: 100px;
+            height: 5px;
+            background: #000;
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            background: #520606;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .piano-container {
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 25px;
+            margin: 0 auto;
+            max-width: 1400px;
+            padding: 40px;
+            box-shadow: 0 30px 80px rgba(82, 6, 6, 0.4);
+            border: 2px solid #520606;
+            position: relative;
+        }
+
+        .piano {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            background: #000;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.8);
+            margin-bottom: 30px;
+            min-height: 280px;
+            gap: 0;
+        }
+
+        .octave-wrapper {
+            position: relative;
+            display: flex;
+            gap: 0;
+        }
+
+        .white-keys-row {
+            display: flex;
+            gap: 0;
+            position: relative;
+        }
+
+        .black-keys-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            gap: 0;
+            pointer-events: none;
+        }
+
+        .key {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            user-select: none;
+            transition: all 0.1s ease;
+            border-radius: 0 0 8px 8px;
+            border: none;
+            font-family: Arial, sans-serif;
+            position: relative;
+        }
+
+        .key.white {
+            width: 55px;
+            height: 200px;
+            background: linear-gradient(to bottom, #FFEDD5, #f0e6d2);
+            border: 2px solid #520606;
+            z-index: 1;
+            padding-bottom: 10px;
+        }
+
+        .key.white:hover {
+            background: linear-gradient(to bottom, #f5f0e8, #FFEDD5);
+            transform: translateY(2px);
+            box-shadow: 0 5px 15px rgba(82, 6, 6, 0.3);
+        }
+
+        .key.white.active {
+            background: linear-gradient(to bottom, #520606, #FFEDD5);
+            transform: translateY(4px);
+            box-shadow: inset 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .key.black {
+            width: 35px;
+            height: 130px;
+            background: linear-gradient(to bottom, #000, #520606);
+            border: 2px solid #000;
+            position: absolute;
+            z-index: 2;
+            border-radius: 0 0 5px 5px;
+            top: 0;
+            pointer-events: auto;
+        }
+
+        .key.black:hover {
+            background: linear-gradient(to bottom, #520606, #000);
+            transform: translateY(2px);
+            box-shadow: 0 5px 15px rgba(255, 237, 213, 0.2);
+        }
+
+        .key.black.active {
+            background: linear-gradient(to bottom, #FFEDD5, #520606);
+            transform: translateY(3px);
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        .key-label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1;
+            padding: 3px;
+        }
+
+        .key.white .key-label {
+            color: #520606;
+        }
+
+        .key.black .key-label {
+            color: #FFEDD5;
+            font-size: 0.65rem;
+        }
+
+        .audio-visualizer {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+            margin: 20px 0;
+            height: 80px;
+            align-items: flex-end;
+        }
+
+        .bar {
+            width: 6px;
+            background: linear-gradient(to top, #520606, #FFEDD5);
+            border-radius: 3px;
+            animation: visualizer 0.5s infinite alternate;
+            min-height: 5px;
+        }
+
+        @keyframes visualizer {
+            from {
+                height: 10px;
+                opacity: 0.5;
+            }
+
+            to {
+                height: 60px;
+                opacity: 1;
+            }
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #520606;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(82, 6, 6, 0.4);
+        }
+
+        .info-card h3 {
+            color: #FFEDD5;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .current-note {
+            font-size: 2rem;
+            color: #520606;
+            font-weight: bold;
+        }
+
+        .note-indicator {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(82, 6, 6, 0.95);
+            color: #FFEDD5;
+            padding: 30px 60px;
+            border-radius: 50px;
+            font-size: 3rem;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 10000;
+            opacity: 0;
+            animation: noteShow 0.8s ease;
+            border: 3px solid #FFEDD5;
+            box-shadow: 0 0 50px rgba(82, 6, 6, 0.8);
+        }
+
+        @keyframes noteShow {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.3);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .tutorial-section {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 1000px;
+            border: 1px solid #520606;
+        }
+
+        .tutorial-card {
+            background: rgba(82, 6, 6, 0.2);
+            border-left: 4px solid #520606;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .tutorial-card h4 {
+            color: #FFEDD5;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .tutorial-card p {
+            color: #FFEDD5;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
+
+        .lesson-btn {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #520606, #000);
+            color: #FFEDD5;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        .lesson-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(82, 6, 6, 0.5);
+        }
+
+        .lesson-btn.active {
+            background: linear-gradient(45deg, #FFEDD5, #520606);
+            color: #000;
+        }
+
+        .progress-indicator {
+            background: rgba(82, 6, 6, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .key.white {
+                width: 40px;
+                height: 160px;
+            }
+
+            .key.black {
+                width: 26px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-animation">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">🎹 Block Tune Piano</div>
+            <ul class="nav-links">
+                <li><a href="musica.html">volver</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="piano-main">
+        <h1 class="piano-title">Piano Virtual</h1>
+        <p class="piano-subtitle">Toca música con tu teclado o haz clic en las teclas</p>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('piano-tab')">🎹 Piano</button>
+            <button class="tab-btn" onclick="switchTab('basics-tab')">📖 Fundamentos</button>
+            <button class="tab-btn" onclick="switchTab('scales-tab')">🎼 Escalas</button>
+            <button class="tab-btn" onclick="switchTab('chords-tab')">🎵 Acordes</button>
+            <button class="tab-btn" onclick="switchTab('practice-tab')">⚙️ Práctica</button>
+        </div>
+
+        <!-- TAB PIANO -->
+        <div id="piano-tab" class="content-section active">
+            <div class="control-panel">
+                <div class="control-grid">
+                    <div class="control-group">
+                        <h3>Volumen</h3>
+                        <div class="volume-container">
+                            <span>🔉</span>
+                            <input type="range" class="volume-slider" min="0" max="100" value="70" id="volumeControl">
+                            <span>🔊</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Última Nota</h3>
+                        <p class="current-note" id="lastNote">-</p>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Notas Tocadas</h3>
+                        <p class="current-note" id="notesCount">0</p>
+                    </div>
+
+                    <div class="control-group">
+                        <button class="control-btn" onclick="stopAllNotes()">Detener Todo</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="piano-container">
+                <div class="audio-visualizer">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+
+                <div class="piano" id="piano"></div>
+
+                <div class="info-panel">
+                    <div class="info-card">
+                        <h3>Instrucciones</h3>
+                        <p style="font-size: 0.9rem;">Haz clic en las teclas o usa tu teclado. Cada tecla está mapeada
+                            para tocar notas diferentes.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Rango</h3>
+                        <p class="current-note">C3 - B5</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Estado</h3>
+                        <p class="current-note" id="statusInfo">Listo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB FUNDAMENTOS -->
+        <div id="basics-tab" class="content-section">
+            <div class="tutorial-section">
+                <h2 style="color: #FFEDD5; margin-bottom: 20px;">📖 Fundamentos del Piano</h2>
+
+                <div class="tutorial-card">
+                    <h4>🎹 Las Notas Musicales</h4>
+                    <p>Las notas musicales son: DO (C), RE (D), MI (E), FA (F), SOL (G), LA (A), SI (B)</p>
+                    <p>El piano tiene un rango de 7 octavas. En esta versión tocamos de C3 a B5.</p>
+                    <p><strong>Consejo:</strong> Memoriza el orden de las notas. ¡Es la base de todo!</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>⌨️ Teclas Blancas vs Negras</h4>
+                    <p><strong>Teclas Blancas:</strong> Tocan las notas naturales (DO, RE, MI, FA, SOL, LA, SI)</p>
+                    <p><strong>Teclas Negras:</strong> Tocan las notas sostenidas (#) y bemoles (b)</p>
+                    <p>Las teclas negras se encuentran entre teclas blancas específicas, menos entre MI-FA y SI-DO</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>🎵 ¿Qué es la Posición?</h4>
+                    <p>La posición correcta del cuerpo es importante para tocar cómodamente:</p>
+                    <p>• Siéntate erguido a una distancia cómoda del piano</p>
+                    <p>• Los brazos deben estar paralelos al suelo</p>
+                    <p>• Las muñecas deben estar rectas y relajadas</p>
+                    <p>• Los dedos deben estar curvados, como sosteniendo una pelota pequeña</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>🎹 Numeración de Dedos</h4>
+                    <p>1 = Pulgar | 2 = Índice | 3 = Medio | 4 = Anular | 5 = Meñique</p>
+                    <p>Esta numeración se usa en toda la notación musical para indicar qué dedo usar.</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>🎼 Tempo y Ritmo</h4>
+                    <p><strong>Tempo:</strong> Velocidad a la que se toca la música (medido en BPM - Beats Por Minuto)
+                    </p>
+                    <p><strong>Ritmo:</strong> Patrón de duración de las notas</p>
+                    <p>Empieza siempre lentamente. La precisión es más importante que la velocidad.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB ESCALAS -->
+        <div id="scales-tab" class="content-section">
+            <div class="tutorial-section">
+                <h2 style="color: #FFEDD5; margin-bottom: 20px;">🎼 Escalas Musicales</h2>
+
+                <div class="tutorial-card">
+                    <h4>Mayor - Escala de DO Mayor</h4>
+                    <p><strong>Secuencia:</strong> DO - RE - MI - FA - SOL - LA - SI - DO</p>
+                    <button class="lesson-btn" onclick="playScale('major')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Patrón: 2-2-1-2-2-2-1 (en semitonos)</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>Menor Natural - Escala de LA Menor</h4>
+                    <p><strong>Secuencia:</strong> LA - SI - DO - RE - MI - FA - SOL - LA</p>
+                    <button class="lesson-btn" onclick="playScale('minor')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Patrón: 2-1-2-2-1-2-2 (en semitonos)</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>Pentatónica Mayor</h4>
+                    <p><strong>Secuencia:</strong> DO - RE - MI - SOL - LA - DO</p>
+                    <button class="lesson-btn" onclick="playScale('pentatonic')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">La escala pentatónica tiene 5 notas. ¡Muy usada en
+                        música moderna!</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>Cromática</h4>
+                    <p><strong>Secuencia:</strong> Todas las notas, incluyendo sostenidos y bemoles</p>
+                    <button class="lesson-btn" onclick="playScale('chromatic')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">12 notas diferentes, la menor distancia entre notas
+                    </p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>💡 Consejo de Práctica</h4>
+                    <p>Practica tocar cada escala lentamente, comenzando desde DO.</p>
+                    <p>Luego toca desde diferentes notas (transposición).</p>
+                    <p>Usa siempre los dedos correctos según la numeración.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB ACORDES -->
+        <div id="chords-tab" class="content-section">
+            <div class="tutorial-section">
+                <h2 style="color: #FFEDD5; margin-bottom: 20px;">🎵 Acordes Básicos</h2>
+
+                <div class="tutorial-card">
+                    <h4>Mayor - DO Mayor (C)</h4>
+                    <p><strong>Notas:</strong> DO (C) - MI (E) - SOL (G)</p>
+                    <button class="lesson-btn" onclick="playChord('major')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Sonido: Brillante y alegre</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>Menor - LA Menor (Am)</h4>
+                    <p><strong>Notas:</strong> LA (A) - DO (C) - MI (E)</p>
+                    <button class="lesson-btn" onclick="playChord('minor')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Sonido: Triste y melancólico</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>Dominante - SOL Mayor Séptima (G7)</h4>
+                    <p><strong>Notas:</strong> SOL (G) - SI (B) - RE (D) - FA (F)</p>
+                    <button class="lesson-btn" onclick="playChord('dominant')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Sonido: Inestable, genera tensión</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>Disminuido - DO Disminuido (Cdim)</h4>
+                    <p><strong>Notas:</strong> DO (C) - MIb (Eb) - SOLb (Gb)</p>
+                    <button class="lesson-btn" onclick="playChord('diminished')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Sonido: Oscuro y tenso</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>Aumentado - DO Aumentado (Caug)</h4>
+                    <p><strong>Notas:</strong> DO (C) - MI (E) - SOL# (G#)</p>
+                    <button class="lesson-btn" onclick="playChord('augmented')">▶ Escuchar</button>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Sonido: Misterioso e irreal</p>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>💡 Consejos para Acordes</h4>
+                    <p>Practica cambios de acordes lentamente</p>
+                    <p>Asegúrate de que todas las notas suenen claramente</p>
+                    <p>Con el tiempo, los movimientos se volverán más fluidos</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB PRÁCTICA -->
+        <div id="practice-tab" class="content-section">
+            <div class="tutorial-section">
+                <h2 style="color: #FFEDD5; margin-bottom: 20px;">⚙️ Ejercicios de Práctica</h2>
+
+                <div class="tutorial-card">
+                    <h4>🎯 Ejercicio 1: Notas Individuales</h4>
+                    <p><strong>Objetivo:</strong> Aprender la ubicación de cada nota</p>
+                    <p><strong>Instrucciones:</strong></p>
+                    <p>• Toca DO 10 veces, luego RE, luego MI, etc.</p>
+                    <p>• Hazlo sin mirar el teclado después de memorizarlo</p>
+                    <p>• Aumenta la velocidad gradualmente</p>
+                    <button class="lesson-btn" onclick="startPractice('notes')">Comenzar</button>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>🎯 Ejercicio 2: Escalas Lentamente</h4>
+                    <p><strong>Objetivo:</strong> Coordinar ambas manos y memorizar patrones</p>
+                    <p><strong>Instrucciones:</strong></p>
+                    <p>• Toca la escala de DO Mayor muy lentamente</p>
+                    <p>• Asegúrate de que cada nota suene clara y distinta</p>
+                    <p>• Usa los dedos correctos para cada nota</p>
+                    <button class="lesson-btn" onclick="startPractice('scales')">Comenzar</button>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>🎯 Ejercicio 3: Cambios de Acordes</h4>
+                    <p><strong>Objetivo:</strong> Practicar transiciones rápidas entre acordes</p>
+                    <p><strong>Instrucciones:</strong></p>
+                    <p>• Toca DO Mayor durante 4 segundos</p>
+                    <p>• Cambia a LA Menor durante 4 segundos</p>
+                    <p>• Repite 10 veces, reduciendo el tiempo gradualmente</p>
+                    <button class="lesson-btn" onclick="startPractice('chords')">Comenzar</button>
+                </div>
+
+                <div class="tutorial-card">
+                    <h4>🎯 Ejercicio 4: Velocidad de Dedos</h4>
+                    <p><strong>Objetivo:</strong> Mejorar la agilidad y velocidad</p>
+                    <p><strong>Instrucciones:</strong></p>
+                    <p>• Toca DO-RE-MI-FA-SOL 20 veces</p>
+                    <p>• Primera vez lentamente, después progresivamente más rápido</p>
+                    <p>• No sacrifiques precisión por velocidad</p>
+                    <button class="lesson-btn" onclick="startPractice('speed')">Comenzar</button>
+                </div>
+
+                <div class="progress-indicator">
+                    <h4>📊 Recomendaciones de Práctica</h4>
+                    <p>• Practica 30 minutos diarios</p>
+                    <p>• Calienta con escalas antes de tocar</p>
+                    <p>• Descansa 5 minutos cada 25 minutos</p>
+                    <p>• Graba tu práctica para escucharte y mejorar</p>
+                    <p>• Sé paciente: los resultados llegan con constancia</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Inicializar Tone.js
+        Tone.start();
+
+        const synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: {type: 'triangle'},
+            envelope: {
+                attack: 0.005,
+                decay: 0.1,
+                sustain: 0.3,
+                release: 1,
+            }
+        }).toDestination();
+
+        // Datos del piano estructurados correctamente
+        const pianoData = [
+            {
+                octave: 3,
+                whites: [
+                    {note: 'C3', label: 'Z\nDo', key: 'z'},
+                    {note: 'D3', label: 'X\nRe', key: 'x'},
+                    {note: 'E3', label: 'C\nMi', key: 'c'},
+                    {note: 'F3', label: 'V\nFa', key: 'v'},
+                    {note: 'G3', label: 'B\nSol', key: 'b'},
+                    {note: 'A3', label: 'N\nLa', key: 'n'},
+                    {note: 'B3', label: 'M\nSi', key: 'm'}
+                ],
+                blacks: [
+                    {note: 'C#3', label: 'Q', key: 'q', position: 0},
+                    {note: 'D#3', label: 'W', key: 'w', position: 1},
+                    {note: 'F#3', label: 'R', key: 'r', position: 3},
+                    {note: 'G#3', label: 'T', key: 't', position: 4},
+                    {note: 'A#3', label: 'Y', key: 'y', position: 5}
+                ]
+            },
+            {
+                octave: 4,
+                whites: [
+                    {note: 'C4', label: 'A\nDo', key: 'a'},
+                    {note: 'D4', label: 'S\nRe', key: 's'},
+                    {note: 'E4', label: 'D\nMi', key: 'd'},
+                    {note: 'F4', label: 'F\nFa', key: 'f'},
+                    {note: 'G4', label: 'G\nSol', key: 'g'},
+                    {note: 'A4', label: 'H\nLa', key: 'h'},
+                    {note: 'B4', label: 'J\nSi', key: 'j'}
+                ],
+                blacks: [
+                    {note: 'C#4', label: '1', key: '1', position: 0},
+                    {note: 'D#4', label: '2', key: '2', position: 1},
+                    {note: 'F#4', label: '4', key: '4', position: 3},
+                    {note: 'G#4', label: '5', key: '5', position: 4},
+                    {note: 'A#4', label: '6', key: '6', position: 5}
+                ]
+            },
+            {
+                octave: 5,
+                whites: [
+                    {note: 'C5', label: 'K\nDo', key: 'k'},
+                    {note: 'D5', label: 'L\nRe', key: 'l'},
+                    {note: 'E5', label: 'Ñ\nMi', key: 'ñ'},
+                    {note: 'F5', label: 'P\nFa', key: 'p'},
+                    {note: 'G5', label: '[\nSol', key: '['},
+                    {note: 'A5', label: ']\nLa', key: ']'},
+                    {note: 'B5', label: "'\nSi", key: "'"}
+                ],
+                blacks: [
+                    {note: 'C#5', label: '8', key: '8', position: 0},
+                    {note: 'D#5', label: '9', key: '9', position: 1},
+                    {note: 'F#5', label: '-', key: '-', position: 3},
+                    {note: 'G#5', label: '=', key: '=', position: 4},
+                    {note: 'A#5', label: '⌫', key: 'backspace', position: 5}
+                ]
+            }
+        ];
+
+        let activeKeys = {};
+        let notesCount = 0;
+
+        function switchTab(tabName) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function createPiano() {
+            const pianoContainer = document.getElementById('piano');
+
+            pianoData.forEach(octaveData => {
+                const octaveWrapper = document.createElement('div');
+                octaveWrapper.className = 'octave-wrapper';
+
+                const whitesRow = document.createElement('div');
+                whitesRow.className = 'white-keys-row';
+
+                octaveData.whites.forEach(whiteNote => {
+                    const key = document.createElement('button');
+                    key.className = 'key white';
+                    key.id = `key-${whiteNote.note}`;
+                    key.innerHTML = `<span class="key-label">${whiteNote.label}</span>`;
+                    key.addEventListener('mousedown', () => playNote(whiteNote.note, key));
+                    key.addEventListener('mouseup', () => releaseNote(whiteNote.note, key));
+                    key.addEventListener('mouseleave', () => releaseNote(whiteNote.note, key));
+                    key.addEventListener('touchstart', (e) => {e.preventDefault(); playNote(whiteNote.note, key);});
+                    key.addEventListener('touchend', (e) => {e.preventDefault(); releaseNote(whiteNote.note, key);});
+                    whitesRow.appendChild(key);
+                });
+
+                const blacksOverlay = document.createElement('div');
+                blacksOverlay.className = 'black-keys-overlay';
+                blacksOverlay.style.width = whitesRow.offsetWidth + 'px';
+
+                octaveData.blacks.forEach(blackNote => {
+                    const key = document.createElement('button');
+                    key.className = 'key black';
+                    key.id = `key-${blackNote.note}`;
+                    key.innerHTML = `<span class="key-label">${blackNote.label}</span>`;
+                    key.style.left = ((blackNote.position + 0.7) * 55) + 'px';
+                    key.addEventListener('mousedown', () => playNote(blackNote.note, key));
+                    key.addEventListener('mouseup', () => releaseNote(blackNote.note, key));
+                    key.addEventListener('mouseleave', () => releaseNote(blackNote.note, key));
+                    key.addEventListener('touchstart', (e) => {e.preventDefault(); playNote(blackNote.note, key);});
+                    key.addEventListener('touchend', (e) => {e.preventDefault(); releaseNote(blackNote.note, key);});
+                    blacksOverlay.appendChild(key);
+                });
+
+                whitesRow.appendChild(blacksOverlay);
+                octaveWrapper.appendChild(whitesRow);
+                pianoContainer.appendChild(octaveWrapper);
+            });
+        }
+
+        function playNote(note, element) {
+            if (!activeKeys[note]) {
+                activeKeys[note] = true;
+                synth.triggerAttack(note);
+                element.classList.add('active');
+                updateDisplay(note);
+                notesCount++;
+                document.getElementById('notesCount').textContent = notesCount;
+                showNoteIndicator(note);
+            }
+        }
+
+        function releaseNote(note, element) {
+            if (activeKeys[note]) {
+                activeKeys[note] = false;
+                synth.triggerRelease(note);
+                element.classList.remove('active');
+            }
+        }
+
+        function stopAllNotes() {
+            synth.triggerRelease();
+            Object.keys(activeKeys).forEach(note => {
+                activeKeys[note] = false;
+                const element = document.getElementById(`key-${note}`);
+                if (element) element.classList.remove('active');
+            });
+        }
+
+        function updateDisplay(note) {
+            document.getElementById('lastNote').textContent = note;
+            document.getElementById('statusInfo').textContent = 'Tocando';
+        }
+
+        function showNoteIndicator(note) {
+            const indicator = document.createElement('div');
+            indicator.className = 'note-indicator';
+            indicator.textContent = note;
+            document.body.appendChild(indicator);
+            setTimeout(() => indicator.remove(), 800);
+        }
+
+        async function playScale(type) {
+            const scales = {
+                major: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'],
+                minor: ['A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4'],
+                pentatonic: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5'],
+                chromatic: ['C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4', 'C5']
+            };
+
+            const notes = scales[type];
+            for (let note of notes) {
+                synth.triggerAttack(note);
+                await new Promise(resolve => setTimeout(resolve, 300));
+                synth.triggerRelease(note);
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+        }
+
+        async function playChord(type) {
+            const chords = {
+                major: ['C4', 'E4', 'G4'],
+                minor: ['A3', 'C4', 'E4'],
+                dominant: ['G3', 'B3', 'D4', 'F4'],
+                diminished: ['C4', 'D#4', 'F#4'],
+                augmented: ['C4', 'E4', 'G#4']
+            };
+
+            const notes = chords[type];
+            synth.triggerAttack(notes);
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            synth.triggerRelease(notes);
+        }
+
+        function startPractice(type) {
+            alert(`Iniciando práctica: ${type}\n\nRecuerda: practica lentamente y con precisión. ¡Tú puedes!`);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const allNotes = pianoData.flatMap(o => [...o.whites, ...o.blacks]);
+            const noteData = allNotes.find(n => n.key === e.key.toLowerCase());
+            if (noteData) {
+                const element = document.getElementById(`key-${noteData.note}`);
+                if (element) playNote(noteData.note, element);
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            const allNotes = pianoData.flatMap(o => [...o.whites, ...o.blacks]);
+            const noteData = allNotes.find(n => n.key === e.key.toLowerCase());
+            if (noteData) {
+                const element = document.getElementById(`key-${noteData.note}`);
+                if (element) releaseNote(noteData.note, element);
+            }
+        });
+
+        document.getElementById('volumeControl').addEventListener('change', (e) => {
+            synth.volume.value = parseInt(e.target.value) - 100;
+        });
+
+        createPiano();
+        synth.volume.value = -30;
+    </script>
+</body>
+
+</html>

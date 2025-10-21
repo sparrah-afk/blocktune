@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Block Tune - Aprende Música Virtual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #000 0%, #520606 50%, #000 100%);
+            color: #FFEDD5;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, #FFEDD5, transparent);
+            animation: wave 10s infinite linear;
+        }
+
+        .wave:nth-child(2) {
+            animation-delay: -3s;
+            opacity: 0.5;
+        }
+
+        .wave:nth-child(3) {
+            animation-delay: -6s;
+            opacity: 0.3;
+        }
+
+        @keyframes wave {
+            0% {
+                transform: translateX(-100%) rotate(0deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(360deg);
+            }
+        }
+
+        header {
+            padding: 20px 50px;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #520606;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #FFEDD5;
+            text-shadow: 0 0 20px #520606;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                text-shadow: 0 0 20px #520606;
+            }
+            50% {
+                text-shadow: 0 0 30px #520606, 0 0 40px #FFEDD5;
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #FFEDD5;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #520606;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 80px 20px 40px;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #FFEDD5, #520606, #FFEDD5);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+
+        @keyframes gradient {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            color: #FFEDD5;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto 50px;
+            line-height: 1.8;
+            opacity: 0.85;
+        }
+
+        .instruments-section {
+            padding: 60px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: #FFEDD5;
+            text-shadow: 0 0 15px #520606;
+        }
+
+        .instruments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .instrument-card {
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 25px;
+            padding: 40px;
+            border: 2px solid #520606;
+            box-shadow: 0 20px 60px rgba(82, 6, 6, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .instrument-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 80px rgba(82, 6, 6, 0.6);
+            border-color: #FFEDD5;
+        }
+
+        .instrument-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            display: block;
+            text-align: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .instrument-card:nth-child(2) .instrument-icon {
+            animation-delay: 0.5s;
+        }
+
+        .instrument-name {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #FFEDD5;
+            font-weight: bold;
+        }
+
+        .instrument-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            text-align: center;
+            opacity: 0.85;
+            margin-bottom: 20px;
+        }
+
+        .instrument-features {
+            list-style: none;
+            margin: 20px 0;
+            padding: 0;
+        }
+
+        .instrument-features li {
+            padding: 8px 0;
+            font-size: 0.95rem;
+            opacity: 0.8;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .instrument-features li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #520606;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .play-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #520606, #000);
+            color: #FFEDD5;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .play-button:hover {
+            background: linear-gradient(45deg, #FFEDD5, #520606);
+            color: #000;
+            transform: scale(1.05);
+        }
+
+        .coming-soon-section {
+            padding: 40px 20px 80px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .coming-soon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .coming-soon-card {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px dashed #520606;
+            text-align: center;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+
+        .coming-soon-card:hover {
+            opacity: 1;
+            transform: translateY(-5px);
+        }
+
+        .coming-soon-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            display: block;
+            filter: grayscale(50%);
+        }
+
+        .coming-soon-name {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #FFEDD5;
+        }
+
+        .coming-soon-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(45deg, #520606, #000);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .features-section {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 60px 20px;
+            margin: 60px 0;
+            border-top: 2px solid #520606;
+            border-bottom: 2px solid #520606;
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #FFEDD5;
+        }
+
+        .feature-text {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 2px solid #520606;
+        }
+
+        footer p {
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .instruments-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .nav-links a {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-animation">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">🎵 Block Tune</div>
+            <ul class="nav-links">
+                <li><a href="index.html">inicio</a></li>
+                <li><a href="#instruments">Instrumentos</a></li>
+                <li><a href="#features">Características</a></li>
+                <li><a href="#coming-soon">Próximamente</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1 class="hero-title">Block Tune</h1>
+        <p class="hero-subtitle">Aprende a Tocar Música de Forma Virtual</p>
+        <p class="hero-description">
+            Descubre el mundo de la música con nuestros instrumentos virtuales interactivos. 
+            Aprende teoría musical, practica acordes y escalas, y mejora tus habilidades 
+            musicales desde cualquier lugar.
+        </p>
+    </section>
+
+    <section class="instruments-section" id="instruments">
+        <h2 class="section-title">🎼 Instrumentos Disponibles</h2>
+        <div class="instruments-grid">
+            <!-- Piano Card -->
+            <a href="piano.html" class="instrument-card">
+                <span class="instrument-icon">🎹</span>
+                <h3 class="instrument-name">Piano Virtual</h3>
+                <p class="instrument-description">
+                    Aprende a tocar piano con un teclado interactivo de 3 octavas. 
+                    Incluye tutoriales completos y ejercicios prácticos.
+                </p>
+                <ul class="instrument-features">
+                    <li>Rango de C3 a B5 (3 octavas)</li>
+                    <li>Tutoriales de fundamentos</li>
+                    <li>Escalas mayores, menores y pentatónicas</li>
+                    <li>Acordes básicos con ejemplos de audio</li>
+                    <li>Ejercicios de práctica guiados</li>
+                    <li>Control de teclado y mouse</li>
+                </ul>
+                <button class="play-button">🎹 Ir al Piano</button>
+            </a>
+
+            <!-- Guitar Card -->
+            <a href="guitarra.html" class="instrument-card">
+                <span class="instrument-icon">🎸</span>
+                <h3 class="instrument-name">Guitarra Virtual</h3>
+                <p class="instrument-description">
+                    Practica guitarra con un diapasón interactivo de 6 cuerdas. 
+                    Aprende acordes, escalas y técnicas fundamentales.
+                </p>
+                <ul class="instrument-features">
+                    <li>6 cuerdas con afinación estándar</li>
+                    <li>12 trastes completamente funcionales</li>
+                    <li>Guías de acordes básicos (C, G, D, Am, Em)</li>
+                    <li>Escalas y patrones comunes</li>
+                    <li>Tutoriales de posición de manos</li>
+                    <li>Lectura de tablaturas</li>
+                </ul>
+                <button class="play-button">🎸 Ir a la Guitarra</button>
+            </a>
+        </div>
+    </section>
+
+    <section class="features-section" id="features">
+        <h2 class="section-title">✨ Características Principales</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <span class="feature-icon">🎓</span>
+                <h3 class="feature-title">Aprende Teoría Musical</h3>
+                <p class="feature-text">
+                    Tutoriales completos sobre fundamentos, escalas, acordes y técnicas 
+                    para cada instrumento.
+                </p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">🎯</span>
+                <h3 class="feature-title">Práctica Interactiva</h3>
+                <p class="feature-text">
+                    Ejercicios guiados y progresivos para mejorar tus habilidades 
+                    paso a paso.
+                </p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">🔊</span>
+                <h3 class="feature-title">Audio de Alta Calidad</h3>
+                <p class="feature-text">
+                    Síntesis de sonido profesional con Tone.js para una experiencia 
+                    realista y envolvente.
+                </p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">📱</span>
+                <h3 class="feature-title">Multiplataforma</h3>
+                <p class="feature-text">
+                    Funciona en computadoras, tablets y dispositivos móviles. 
+                    Aprende donde quieras.
+                </p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">🎨</span>
+                <h3 class="feature-title">Interfaz Intuitiva</h3>
+                <p class="feature-text">
+                    Diseño moderno y fácil de usar. Concentra tu atención en 
+                    aprender música.
+                </p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">🆓</span>
+                <h3 class="feature-title">100% Gratuito</h3>
+                <p class="feature-text">
+                    Todo el contenido y funcionalidades están disponibles sin 
+                    costo alguno.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="coming-soon-section" id="coming-soon">
+        <h2 class="section-title">🚀 Próximamente</h2>
+        <div class="coming-soon-grid">
+            <div class="coming-soon-card">
+                <span class="coming-soon-icon">🥁</span>
+                <h3 class="coming-soon-name">Batería</h3>
+                <p class="feature-text">Kit de batería virtual con ritmos y patrones</p>
+                <span class="coming-soon-badge">En Desarrollo</span>
+            </div>
+
+            <div class="coming-soon-card">
+                <span class="coming-soon-icon">🎺</span>
+                <h3 class="coming-soon-name">Trompeta</h3>
+                <p class="feature-text">Instrumento de viento con ejercicios de respiración</p>
+                <span class="coming-soon-badge">Planeado</span>
+            </div>
+
+            <div class="coming-soon-card">
+                <span class="coming-soon-icon">🎻</span>
+                <h3 class="coming-soon-name">Violín</h3>
+                <p class="feature-text">Técnicas de arco y posición de dedos</p>
+                <span class="coming-soon-badge">Planeado</span>
+            </div>
+
+            <div class="coming-soon-card">
+                <span class="coming-soon-icon">🎷</span>
+                <h3 class="coming-soon-name">Saxofón</h3>
+                <p class="feature-text">Aprende jazz y blues con este clásico</p>
+                <span class="coming-soon-badge">Planeado</span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Block Tune - Aprende Música Virtual | Todos los derechos reservados</p>
+        <p style="margin-top: 10px; font-size: 0.8rem;">Creado con pasión por la música 🎵</p>
+    </footer>
+
+    <script>
+        // Smooth scroll para los enlaces de navegación
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Animación de entrada para las tarjetas
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, index * 100);
+                }
+            });
+        }, observerOptions);
+
+        // Aplicar animación inicial
+        document.querySelectorAll('.instrument-card, .coming-soon-card, .feature-item').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+
+</html>
